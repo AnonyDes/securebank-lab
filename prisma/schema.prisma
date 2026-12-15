@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum RoleName {
+  CUSTOMER
+  SUPPORT
+  SECURITY_ANALYST
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum TransactionStatus {
+  COMPLETED
+  REJECTED
+}
+
+enum EntryType {
+  DEBIT
+  CREDIT
+}
+
+model User {
+  id               String         @id @default(cuid())
+  firstName        String
+  lastName         String
+  email            String         @unique
+  passwordHash     String
+  status           UserStatus     @default(ACTIVE)
+  role             RoleName       @default(CUSTOMER)
+  createdAt        DateTime       @default(now())
+  accounts         Account[]
+  sessions         Session[]
+  sentTransactions Transaction[]  @relation("Initiator")
+  beneficiaries    Beneficiary[]
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+}
+
+model Account {
+  id            String        @id @default(cuid())
+  accountNumber String        @unique
+  ownerId       String
+  owner         User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  accountType   String        @default("Compte courant")
+  currency      String        @default("XAF")
+  balance       BigInt        @default(0)
+  status        AccountStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  outgoing      Transaction[] @relation("Source")
+  incoming      Transaction[] @relation("Destination")
+  entries       LedgerEntry[]
+
+  @@index([ownerId])
+}
+
+model Transaction {
+  id                   String            @id @default(cuid())
+  reference            String            @unique
+  sourceAccountId      String
+  sourceAccount        Account           @relation("Source", fields: [sourceAccountId], references: [id], onDelete: Restrict)
+  destinationAccountId String
+  destinationAccount   Account           @relation("Destination", fields: [destinationAccountId], references: [id], onDelete: Restrict)
+  initiatedById        String
+  initiatedBy          User              @relation("Initiator", fields: [initiatedById], references: [id], onDelete: Restrict)
+  amount               BigInt
+  currency             String
+  status               TransactionStatus
+  description          String?
+  idempotencyKey       String
+  requestHash          String
+  createdAt            DateTime          @default(now())
+  completedAt          DateTime?
+  entries              LedgerEntry[]
+
+  @@unique([initiatedById, idempotencyKey])
+  @@index([sourceAccountId, createdAt])
+  @@index([destinationAccountId, createdAt])
+}
+
+model LedgerEntry {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  accountId     String
+  account       Account     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  entryType     EntryType
+  amount        BigInt
+  currency      String
+  createdAt     DateTime    @default(now())
+
+  @@index([accountId, createdAt])
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([userId])
+}
+
+model Beneficiary {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  accountId String
+  alias     String
+  createdAt DateTime @default(now())
+
+  @@unique([ownerId, accountId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action       String
+  resourceType String
+  resourceId   String?
+  result       String
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model SecurityEvent {
+  id          String   @id @default(cuid())
+  userId      String?
+  eventType   String
+  severity    String
+  description String
+  createdAt   DateTime @default(now())
+}
+
+model LoginAttempt {
+  id             String   @id @default(cuid())
+  identifierHash String
+  successful     Boolean
+  createdAt      DateTime @default(now())
+
+  @@index([identifierHash, createdAt])
+}
