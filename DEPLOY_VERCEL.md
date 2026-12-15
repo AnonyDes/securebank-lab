@@ -24,19 +24,19 @@ Le site comprend une interface, une API Express et une base PostgreSQL. La confi
 
    Remplace `TON-COMPTE` par ton nom de compte GitHub. Ne publie jamais `.env` ni les mots de passe.
 
-## 2. Créer la base PostgreSQL
+## 2. Ajouter une base PostgreSQL
 
-1. Dans Vercel, ouvre **Storage** et ajoute une base PostgreSQL via l'intégration **Neon** (ou un autre fournisseur PostgreSQL).
-2. Dans les paramètres de connexion du fournisseur, copie l'URL **poolée** dans une variable Vercel `DATABASE_URL`.
-3. Copie aussi l'URL **directe, sans pooler** dans une variable `DIRECT_URL`. Prisma l'utilise pour appliquer les migrations.
-4. Ajoute ces variables aux environnements de déploiement concernés. Pour les aperçus, utilise de préférence une base ou une branche de base distincte de la production.
+1. Dans l'import Vercel, ajoute **Prisma Postgres** à l'espace projet, ou connecte-le ensuite depuis l'onglet **Storage**.
+2. L'intégration configure `DATABASE_URL` (connexion directe, utilisée pour appliquer les migrations) et `DATABASE_URL_POOLED` (connexion poolée, utilisée par l'application en serverless).
+3. Crée `SESSION_SECRET` dans **Environment Variables** avec au moins 32 caractères aléatoires. Utilise une valeur distincte de celle du développement local.
+4. Pour les aperçus, utilise de préférence une base ou une branche de base distincte de la production.
 
 ## 3. Importer le dépôt dans Vercel
 
 1. Dans Vercel, choisis **Add New → Project**.
 2. Connecte GitHub si nécessaire, puis sélectionne `securebank-lab` et clique **Import**.
 3. Garde le dossier racine du projet. Vercel lit `vercel.json` : le build compile le site, génère Prisma et applique les migrations PostgreSQL.
-4. Avant de lancer le déploiement, ajoute `DATABASE_URL`, `DIRECT_URL` et `SESSION_SECRET` dans **Environment Variables**. Crée `SESSION_SECRET` avec au moins 32 caractères aléatoires ; ne réutilise pas le secret local.
+4. Avant de lancer le déploiement, vérifie que `DATABASE_URL`, `DATABASE_URL_POOLED` et `SESSION_SECRET` sont présents dans **Environment Variables**. Prisma utilise la connexion directe pour les migrations ; l'API et les sessions utilisent la connexion poolée. Ne réutilise pas le secret local.
 5. Clique **Deploy**. Vercel donne ensuite une adresse publique en `vercel.app`. Chaque nouveau push sur `main` déclenchera un nouveau déploiement.
 
 ## 4. Après le déploiement

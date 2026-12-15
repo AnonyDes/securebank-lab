@@ -17,10 +17,11 @@ const required = ['DATABASE_URL', 'SESSION_SECRET'] as const;
 for (const key of required) if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
 if (process.env.NODE_ENV === 'production' && !process.env.CLIENT_ORIGIN && !process.env.VERCEL_PROJECT_PRODUCTION_URL) throw new Error('CLIENT_ORIGIN is required in production');
 if (process.env.SESSION_SECRET!.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters');
-const prisma = new PrismaClient();
+const runtimeDatabaseUrl = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL!;
+const prisma = new PrismaClient({ datasources: { db: { url: runtimeDatabaseUrl } } });
 const app = express();
 const prod = process.env.NODE_ENV === 'production';
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new Pool({ connectionString: runtimeDatabaseUrl });
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:'], connectSrc: ["'self'"] } } }));
 const allowedOrigins = new Set([
