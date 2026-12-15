@@ -2,7 +2,7 @@
 
 - Mots de passe Argon2id; les erreurs de connexion ne distinguent pas utilisateur inconnu et mauvais secret.
 - Sessions côté serveur dans PostgreSQL, régénérées à l’authentification, cookie HttpOnly/SameSite et Secure sous HTTPS.
-- Protection contre les soumissions abusives par limite de débit de connexion et taille de corps limitée.
+- Protection contre les soumissions abusives par limite de débit d’authentification partagée entre instances via PostgreSQL, clés pseudonymisées par HMAC et taille de corps limitée.
 - Validation des champs côté serveur avec Zod, rôle lu depuis la base, contrôle de propriété du compte source.
 - Virements atomiques, débit soumis à un contrôle de solde en base, montant entier, devise cohérente, clé d’idempotence et journal comptable.
 - Helmet, CSP de base et origine CORS explicitement configurée.

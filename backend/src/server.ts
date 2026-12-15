@@ -11,6 +11,7 @@ import argon2 from 'argon2';
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { parseWholeAmount } from '../../shared/money';
+import { PgRateLimitStore } from './pg-rate-limit-store';
 
 const required = ['DATABASE_URL', 'SESSION_SECRET'] as const;
 for (const key of required) if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
@@ -32,7 +33,7 @@ app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOr
 app.use(express.json({ limit: '20kb', type: 'application/json' }));
 const PgStore = PgSession(session);
 app.use(session({ name: 'sb.sid', store: new PgStore({ pool, createTableIfMissing: true }), secret: process.env.SESSION_SECRET!, resave: false, saveUninitialized: false, cookie: { httpOnly: true, secure: prod, sameSite: 'lax', maxAge: 8 * 60 * 60 * 1000 } }));
-const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false });
+const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false, store: new PgRateLimitStore(prisma, 'auth') });
 type SafeUser = { id: string; firstName: string; lastName: string; email: string; role: string };
 declare module 'express-session' { interface SessionData { userId?: string; csrfToken?: string } }
 const asyncRoute = (fn: (req: express.Request, res: express.Response, next: express.NextFunction) => Promise<unknown>) => (req: express.Request, res: express.Response, next: express.NextFunction) => Promise.resolve(fn(req,res,next)).catch(next);

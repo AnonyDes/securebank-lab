@@ -170,3 +170,11 @@ model LoginAttempt {
 
   @@index([identifierHash, createdAt])
 }
+
+model RateLimitCounter {
+  key       String   @id
+  hits      Int
+  resetTime DateTime
+
+  @@index([resetTime])
+}
