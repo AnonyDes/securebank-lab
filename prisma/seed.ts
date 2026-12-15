@@ -6,8 +6,8 @@ import { randomBytes } from 'node:crypto';
 if (process.env.NODE_ENV === 'production') throw new Error('Demo seed is disabled in production.');
 const prisma = new PrismaClient();
 const demos = [
- {firstName:'Amina',lastName:'Njoya',email:process.env.DEMO_CUSTOMER_ONE_EMAIL||'amina@securebank.demo',password:process.env.DEMO_CUSTOMER_ONE_PASSWORD||'DemoSecure!2026-A'},
- {firstName:'David',lastName:'Tchana',email:process.env.DEMO_CUSTOMER_TWO_EMAIL||'david@securebank.demo',password:process.env.DEMO_CUSTOMER_TWO_PASSWORD||'DemoSecure!2026-B'},
+ {firstName:'Amina',lastName:'Njoya',email:process.env.DEMO_CUSTOMER_ONE_EMAIL||'amina@securebank.demo',password:process.env.DEMO_CUSTOMER_ONE_PASSWORD},
+ {firstName:'David',lastName:'Tchana',email:process.env.DEMO_CUSTOMER_TWO_EMAIL||'david@securebank.demo',password:process.env.DEMO_CUSTOMER_TWO_PASSWORD},
  {firstName:'Admin',lastName:'SecureBank',email:process.env.DEMO_ADMIN_EMAIL||'admin@securebank.demo',password:process.env.DEMO_ADMIN_PASSWORD,role:'ADMIN' as const}
 ];
 try {
