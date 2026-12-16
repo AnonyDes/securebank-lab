@@ -37,7 +37,6 @@ for (const origin of allowedOrigins) {
 }
 app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)), credentials: true }));
 app.use('/api', (req, res, next) => {
-  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
   const origin = req.get('Origin');
   if (origin && !allowedOrigins.has(origin)) return res.status(403).json({ error: 'Origine de requête refusée.' });
   next();
@@ -64,8 +63,6 @@ const cleanText = (min: number, max: number) => z.string().trim().min(min).max(m
 const auth = asyncRoute(async (req,res,next) => {
  const user = await signedIn(req); if (!user) return res.status(401).json({ error: 'Veuillez vous connecter.' });
  if (req.method !== 'GET' && req.method !== 'HEAD') {
-  const origin = req.get('Origin');
-  if (origin && !allowedOrigins.has(origin)) return res.status(403).json({ error: 'Origine de requête refusée.' });
   const token=req.get('X-CSRF-Token'); if (!token || !req.session.csrfToken || token!==req.session.csrfToken) return res.status(403).json({error:'Session de sécurité expirée. Rechargez la page.'});
  }
  (req as any).user = user; res.locals.user = user; next();
