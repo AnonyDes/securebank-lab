@@ -10,8 +10,8 @@ import { PrismaClient, Prisma } from '@prisma/client';
 import argon2 from 'argon2';
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import { parseWholeAmount } from '../../shared/money';
-import { PgRateLimitStore } from './pg-rate-limit-store';
+import { parseWholeAmount } from '../../shared/money.js';
+import { PgRateLimitStore } from './pg-rate-limit-store.js';
 
 const required = ['DATABASE_URL', 'SESSION_SECRET'] as const;
 for (const key of required) if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
